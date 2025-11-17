@@ -1,0 +1,1056 @@
+{% extends 'ticket/base.html' %}
+{% load static %}
+
+{% block title %}Chọn ghế{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --color-sold: #339AF4;
+    --color-available: #A2ABB3;
+    --color-selected: #FF3D00;
+  }
+
+  .hero-banner {
+    width: 100%;
+    height: 400px;
+    background: url('{% static "bia.png" %}') center/cover;
+    margin-bottom: 30px;
+  }
+
+  .seat-selection-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .main-content {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 30px;
+    margin-bottom: 5px;
+  }
+
+  .left-section {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .seat-section {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .seat-section h2 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .seat-wrapper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    align-items: flex-start;
+  }
+
+  .seat-section-title {
+    display: none;
+  }
+
+  .seat-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .seat-column h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .seat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 40px);
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  .seat {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .seat:hover {
+    transform: scale(1.1);
+  }
+
+  .seat img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .seat-number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 600;
+    font-size: 10px;
+    pointer-events: none;
+  }
+
+  .seat.sold .seat-number {
+    color: var(--color-sold);
+  }
+
+  .seat.available .seat-number {
+    color: var(--color-available);
+  }
+
+  .seat.selected .seat-number {
+    color: var(--color-selected);
+  }
+
+  /* Move legend to right side */
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding-top: 30px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .legend-icon {
+    width: 40px;
+    height: 40px;
+    position: relative;
+  }
+
+  .legend-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .legend-number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 600;
+    font-size: 10px;
+  }
+
+  .right-sidebar {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    height: fit-content;
+    position: vertical;
+    top: 20px;
+  }
+
+  .summary-section {
+    margin-bottom: 25px;
+  }
+
+  .summary-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .info-icon {
+    width: 20px;
+    height: 20px;
+    background: #FF3D00;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .summary-label {
+    color: #666;
+  }
+
+  .summary-value {
+    font-weight: 600;
+    color: #1a1a1a;
+    text-align: right;
+  }
+
+  .summary-value.highlight {
+    color: #FF3D00;
+  }
+
+  .divider {
+    border-top: 1px solid #e0e0e0;
+    margin: 15px 0;
+  }
+
+  .info-terms-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .customer-info-section h3,
+  .terms-section h3 {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #1a1a1a;
+  }
+
+  .form-group label span {
+    color: #FF3D00;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .checkbox-group input[type="checkbox"] {
+    margin-top: 3px;
+  }
+
+  .checkbox-group label {
+    margin: 0;
+    font-size: 13px;
+    color: #666;
+  }
+
+  .terms-content {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+  }
+
+  .terms-content strong {
+    color: #1a1a1a;
+  }
+
+  .terms-highlight {
+    color: #FF3D00;
+    font-weight: 600;
+  }
+
+  .pickup-dropoff-section {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+  }
+
+  .pickup-dropoff-section h3 {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .pickup-dropoff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 20px;
+  }
+
+  .pickup-dropoff-item h4 {
+    margin: 0 0 15px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+
+  .radio-group {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 15px;
+  }
+
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .radio-group input[type="radio"] {
+    cursor: pointer;
+  }
+
+  .dropdown-group {
+    margin-bottom: 15px;
+  }
+
+  .dropdown-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .info-text {
+    font-size: 13px;
+    color: #666;
+    margin-top: 10px;
+  }
+
+  .info-text strong {
+    color: #FF3D00;
+  }
+
+  .bottom-section {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 785px;
+
+  }
+
+  .total-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .total-label {
+    font-size: 14px;
+    color: white;
+    background: #2d9e5f;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  .total-price {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+  }
+
+  .btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-cancel {
+    background: white;
+    color: #FF8C42;
+    border: 2px solid #FF8C42;
+  }
+
+  .btn-cancel:hover {
+    background: #FFF5F0;
+  }
+
+  .btn-payment {
+    background: #FF8C42;
+    color: white;
+  }
+
+  .btn-payment:hover {
+    background: #FF7A2B;
+  }
+
+  @media (max-width: 1024px) {
+    .main-content {
+      grid-template-columns: 1fr;
+    }
+
+    .right-sidebar {
+      position: sticky ;
+    }
+
+    .info-terms-container {
+      grid-template-columns: 1fr;
+    }
+
+    .pickup-dropoff-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .seat-grid {
+      grid-template-columns: repeat(3, 30px);
+    }
+
+    .seat-wrapper {
+      grid-template-columns: 1fr;
+    }
+
+    .bottom-section {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .payment-info-sidebar {
+    position: fixed;
+    right: 30px;
+    top: 120px;
+    width: 350px;
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+    z-index: 100;
+}
+.info-box-group {
+  margin-bottom: 15px;
+}
+
+.info-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #1a1a1a;
+  font-weight: 500;
+  cursor: default; /* Không có con trỏ chọn */
+  user-select: none; /* Không bôi đen được */
+}
+
+.info-box i {
+  color: #2c5aa0;
+  font-size: 16px;
+}
+
+.info-box span {
+  flex: 1;
+}
+.phone-input {  /* Nếu muốn style riêng */
+  background: white !important;
+  color: #1a1a1a !important;
+  cursor: text;
+}
+  }
+</style>
+
+<div class="hero-banner"></div>
+
+<div class="seat-selection-container">
+  <div class="main-content">
+    <div class="left-section">
+      <!-- Seat Selection -->
+      <div class="seat-section">
+        <h2>Chọn ghế</h2>
+
+        <!-- Wrap seats and legend together with legend on right -->
+        <div class="seat-wrapper">
+          <!-- Lower Floor Seats -->
+          <div class="seat-column">
+            <h3>Tầng dưới</h3>
+            <div class="seat-grid" id="lower-floor">
+              <!-- Seats will be generated by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Upper Floor Seats -->
+          <div class="seat-column">
+            <h3>Tầng trên</h3>
+            <div class="seat-grid" id="upper-floor">
+              <!-- Seats will be generated by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Legend positioned on right -->
+          <div class="seat-column" style="align-items: flex-start;">
+            <div class="legend" id="legend">
+              <div class="legend-item">
+                <div class="legend-icon">
+                  <img src="{% static 'ghe_xam.png' %}" alt="Đã bán">
+                  <div class="legend-number" style="color: var(--color-sold);">A01</div>
+                </div>
+                <span>Đã bán</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-icon">
+                  <img src="{% static 'ghe_xanh.png' %}" alt="Còn trống">
+                  <div class="legend-number" style="color: var(--color-available);">A02</div>
+                </div>
+                <span>Còn trống</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-icon">
+                  <img src="{% static 'ghe_hong.png' %}" alt="Đang chọn">
+                  <div class="legend-number" style="color: var(--color-selected);">B06</div>
+                </div>
+                <span>Đang chọn</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Info + Terms -->
+      <div class="info-terms-container">
+        <!-- Customer Info Section -->
+<!-- Thay thế phần .customer-info-section -->
+<div class="customer-info-section">
+  <h3>Thông tin liên hệ</h3>
+
+  <div class="form-group">
+    <label>Họ và tên <span class="required">*</span></label>
+    <input type="text"
+           value="{{ user_fullname|default:'Chưa cập nhật' }}"
+           readonly
+           class="readonly-input">
+  </div>
+
+  <div class="form-group">
+    <label>Số điện thoại <span class="required">*</span></label>
+    <input type="tel"
+          id="phone-input"
+           value="{{ user_phone|default:'' }}"
+           placeholder="+84912345678"
+           required>
+    <small style="color:#666; font-size:12px;"></small>
+  </div>
+
+  <div class="form-group">
+    <label>Email nhận hóa đơn (Gmail) <span class="required">*</span></label>
+    <input type="email"
+           id="gmail-input"
+           placeholder="abc@gmail.com"
+           required
+           class="gmail-input">
+    <small style="color:#666; font-size:12px;"></small>
+  </div>
+</div>
+<style>
+  .readonly-input {
+    background: #f8f9fa !important;
+    color: #6c757d !important;
+    border: 1px solid #ced4da;
+    cursor: not-allowed;
+  }
+  .gmail-input {
+    border: 1px solid #ced4da;
+  }
+  .required { color: #dc3545; }
+</style>
+
+
+        <!-- Terms Section -->
+        <div class="terms-section">
+          <h3 style="color: #FF3D00;">ĐIỀU KHOẢN & LƯU Ý</h3>
+
+          <div class="terms-content">
+            <p><strong>Quy khách vui lòng đăng ký/Đăng nhập tài khoản để nhận chương trình khuyến mại.</strong></p>
+
+            <p>
+              (*) Quý khách vui lòng có mặt tại bến xuất phát của xe trước ít nhất 30 phút giờ xe khởi hành, mang theo thông báo đã thanh toán về thành công có chứa mã vé được gửi từ hệ thống FUTA BUS LINES. Vui lòng liên hệ Trung tâm tổng đài <span class="terms-highlight">1900 6067</span> để được hỗ trợ.
+            </p>
+
+            <p>
+              (*) Nếu quý khách có nhu cầu cải chuyên, vui lòng liên hệ Tổng đài trung chuyên <span class="terms-highlight">1900 6918</span> trước khi đặt vé. Chúng tôi không đón/trung chuyên tại những điểm xe trung chuyên không thể tới được.
+            </p>
+
+            <p>
+              (*) Nếu quý khách có nhu cầu cải chuyến đường ngặn hơn so với hành trình, vui lòng gọi Tổng đài <span class="terms-highlight">1900 6067</span> để được hướng dẫn cách giá vé tốt nhất.
+            </p>
+          </div>
+        </div>
+        <div style="margin-top: 25px; padding: 15px 0; border-top: 1px solid #eee;">
+            <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; user-select: none; font-size: 13.5px; line-height: 1.5; color: #333;">
+              <input type="checkbox" id="terms-agree" required
+                     style="margin-top: 2px; width: 17px; height: 17px; flex-shrink: 0;">
+              <span>
+                <span style="text-decoration: underline; color: #FF3D00; font-weight: 500;">Chấp nhận điều khoản </span> đặt vé & chính sách bảo mật thông tin của Dana Bus Lines
+              </span>
+            </label>
+          </div>
+      </div>
+
+      <!-- Pickup / Dropoff -->
+<!-- Pickup / Dropoff -->
+<div class="pickup-dropoff-section">
+  <h3>Thông tin đón trả</h3>
+
+  <div class="pickup-dropoff-grid">
+    <!-- Pickup -->
+    <div class="pickup-dropoff-item">
+      <h4>ĐIỂM ĐÓN</h4>
+
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="pickup-type" value="pickup" checked>
+          Bến xe/VP
+        </label>
+        <label>
+          <input type="radio" name="pickup-type" value="transfer">
+          Trung chuyển
+        </label>
+      </div>
+
+      <!-- Hộp cố định, không chọn được -->
+      <div class="info-box-group">
+        <div class="info-box">
+          <span id="pickup-location-display" style="
+            display: inline-block;
+            min-width: 120px;
+            padding: 6px 10px;
+            background: white;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #f8f9f;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+          ">Đang tải...</span>
+        </div>
+      </div>
+
+      <div class="info-text">
+        Quý khách vui lòng có mặt tại
+        <br><strong id="pickup-time-display">Trước 13:15 20/11/2025</strong> hoặc kiểm tra
+        <br> thông tin trước khi lên xe.
+      </div>
+    </div>
+
+    <!-- Dropoff -->
+    <div class="pickup-dropoff-item">
+      <h4>ĐIỂM TRẢ</h4>
+
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="dropoff-type" value="dropoff" checked>
+          Bến xe/VP
+        </label>
+        <label>
+          <input type="radio" name="dropoff-type" value="transfer">
+          Trung chuyển
+        </label>
+      </div>
+
+      <!-- Hộp cố định, không chọn được -->
+      <div class="info-box-group">
+        <div class="info-box">
+          <span id="dropoff-location-display" style="
+            display: inline-block;
+            min-width: 120px;
+            padding: 6px 10px;
+            background: white;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #f8f9f;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+          ">Đang tải...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+    </div>
+
+    <!-- Right Sidebar Summary -->
+    <!-- Restructure sidebar with trip info and pricing -->
+    <div class="right-sidebar">
+      <!-- Trip Info Section -->
+      <div class="summary-section">
+        <div class="summary-section-title">Thông tin lượt đi</div>
+        <div class="summary-row">
+          <span class="summary-label">Tuyến xe</span>
+          <span class="summary-value" id="route-display">Đà Nẵng - Đà Lạt</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Thời gian xuất bến</span>
+          <span class="summary-value" id="departure-display">13:30 20/11/2025</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Số lượng ghế</span>
+          <span class="summary-value" id="seat-count">0 Ghế</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Số ghế</span>
+          <span class="summary-value" id="selected-seats">-</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Điểm trả khách</span>
+          <span class="summary-value">-</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Tổng tiền lượt đi</span>
+          <span class="summary-value" id="trip-total">0đ</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Pricing Section -->
+      <div class="summary-section">
+        <div class="summary-section-title">
+          Chi tiết giá
+          <div class="info-icon">i</div>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Giá vé lượt đi</span>
+          <span class="summary-value highlight" id="ticket-price">0đ</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Phí thanh toán</span>
+          <span class="summary-value" id="payment-fee">0đ</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Tổng tiền</span>
+          <span class="summary-value highlight" id="total-summary">0đ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Section -->
+  <div class="bottom-section">
+    <!-- CỘT TRÁI: Thông tin giá -->
+    <div class="total-info">
+      <div class="total-header">
+        <span class="total-label">Thành tiền</span>
+      </div>
+      <div class="total-price" id="total-price">0đ</div>
+    </div>
+
+    <!-- CỘT PHẢI: 2 nút hành động -->
+    <!-- Thay thế đoạn action-buttons -->
+    <div class="action-buttons">
+      <button type="button" class="btn btn-cancel" id="cancel-btn">Hủy</button>
+      <button type="button" class="btn btn-payment" id="payment-btn">Thanh toán</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Seat data
+  const seatsData = {
+    lower: [
+      { id: 'A01', status: 'sold' },
+      { id: 'A03', status: 'sold' },
+      { id: 'A04', status: 'sold' },
+      { id: 'A06', status: 'sold' },
+      { id: 'A07', status: 'sold' },
+      { id: 'A09', status: 'available' },
+      { id: 'A10', status: 'available' },
+      { id: 'A12', status: 'available' },
+      { id: 'A13', status: 'available' },
+      { id: 'A15', status: 'available' },
+      { id: 'A16', status: 'available' },
+      { id: 'A02', status: 'available' },
+      { id: 'B01', status: 'available' },
+      { id: 'A05', status: 'sold' },
+      { id: 'B03', status: 'available' },
+      { id: 'B04', status: 'available' },
+      { id: 'B06', status: 'available' },
+      { id: 'B07', status: 'available' },
+      { id: 'B09', status: 'available' },
+      { id: 'B10', status: 'available' },
+      { id: 'B12', status: 'available' },
+      { id: 'B13', status: 'available' },
+      { id: 'B15', status: 'available' },
+      { id: 'B16', status: 'available' },
+      { id: 'A08', status: 'sold' },
+      { id: 'A11', status: 'available' },
+      { id: 'B02', status: 'available' },
+      { id: 'B05', status: 'available' },
+      { id: 'B08', status: 'available' },
+      { id: 'B11', status: 'available' },
+      { id: 'B14', status: 'available' },
+      { id: 'B17', status: 'available' },
+      { id: 'A17', status: 'available' },
+    ]
+  };
+
+  const selectedSeats = new Set();
+  const pricePerSeat = 495000;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const fromLocation = urlParams.get('from') || 'Đà Nẵng';
+  const toLocation = urlParams.get('to') || 'Đà Lạt';
+  const departureDate = urlParams.get('date') || '20/11/2025';
+  const departureTime = urlParams.get('time') || '13:30';
+  const price = parseInt(urlParams.get('price')) || pricePerSeat;
+
+  function initializeDisplay() {
+    document.getElementById('route-display').textContent = `${fromLocation} - ${toLocation}`;
+    document.getElementById('departure-display').textContent = `${departureTime} ${departureDate}`;
+  }
+
+  function getImageForStatus(status) {
+    switch(status) {
+      case 'sold': return "{% static 'ghe_xam.png' %}";
+      case 'available': return "{% static 'ghe_xanh.png' %}";
+      case 'selected': return "{% static 'ghe_hong.png' %}";
+      default: return "{% static 'ghe_xanh.png' %}";
+    }
+  }
+
+  function getColorForStatus(status) {
+    switch(status) {
+      case 'sold': return 'var(--color-sold)';
+      case 'available': return 'var(--color-available)';
+      case 'selected': return 'var(--color-selected)';
+      default: return 'var(--color-available)';
+    }
+  }
+
+  function renderSeats() {
+    const lowerFloor = document.getElementById('lower-floor');
+    const upperFloor = document.getElementById('upper-floor');
+    lowerFloor.innerHTML = '';
+    upperFloor.innerHTML = '';
+
+    const lowerSeats = seatsData.lower.filter(seat => seat.id.startsWith('A'));
+    const upperSeats = seatsData.lower.filter(seat => seat.id.startsWith('B'));
+
+    lowerSeats.forEach(seat => {
+      const isSelected = selectedSeats.has(seat.id);
+      const status = isSelected ? 'selected' : seat.status;
+
+      const seatEl = document.createElement('div');
+      seatEl.className = `seat ${status}`;
+      seatEl.id = `seat-${seat.id}`;
+      seatEl.innerHTML = `
+        <img src="${getImageForStatus(status)}" alt="${seat.id}">
+        <div class="seat-number" style="color: ${getColorForStatus(status)}">${seat.id}</div>
+      `;
+
+      if (seat.status !== 'sold') {
+        seatEl.addEventListener('click', () => toggleSeat(seat.id));
+      }
+
+      lowerFloor.appendChild(seatEl);
+    });
+
+    upperSeats.forEach(seat => {
+      const isSelected = selectedSeats.has(seat.id);
+      const status = isSelected ? 'selected' : seat.status;
+
+      const seatEl = document.createElement('div');
+      seatEl.className = `seat ${status}`;
+      seatEl.id = `seat-${seat.id}`;
+      seatEl.innerHTML = `
+        <img src="${getImageForStatus(status)}" alt="${seat.id}">
+        <div class="seat-number" style="color: ${getColorForStatus(status)}">${seat.id}</div>
+      `;
+
+      if (seat.status !== 'sold') {
+        seatEl.addEventListener('click', () => toggleSeat(seat.id));
+      }
+
+      upperFloor.appendChild(seatEl);
+    });
+  }
+
+  function toggleSeat(seatId) {
+    if (selectedSeats.has(seatId)) {
+      selectedSeats.delete(seatId);
+    } else {
+      selectedSeats.add(seatId);
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    renderSeats();
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const count = selectedSeats.size;
+    const total = count * price;
+    const seats = Array.from(selectedSeats).sort().join(', ');
+
+    document.getElementById('seat-count').textContent = `${count} Ghế`;
+    document.getElementById('selected-seats').textContent = seats || '-';
+    document.getElementById('trip-total').textContent = `${total.toLocaleString('vi-VN')}đ`;
+    document.getElementById('ticket-price').textContent = `${total.toLocaleString('vi-VN')}đ`;
+    document.getElementById('payment-fee').textContent = `${total.toLocaleString('vi-VN')}đ`;
+    document.getElementById('total-summary').textContent = `${total.toLocaleString('vi-VN')}đ`;
+    document.getElementById('total-price').textContent = `${total.toLocaleString('vi-VN')}đ`;
+  }
+
+  // Initialize
+  initializeDisplay();
+  renderSeats();
+
+  // Lấy thông tin từ URL và hiển thị điểm đón/trả cố định
+function initializePickupDropoff() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const from = urlParams.get('from') || 'Đà Nẵng';
+  const to = urlParams.get('to') || 'Đà Lạt';
+  const departureDate = urlParams.get('date') || '20/11/2025';
+  const departureTime = urlParams.get('time') || '13:30';
+
+  // Tính giờ có mặt (trước 15 phút)
+  const [hour, minute] = departureTime.split(':');
+  const arrival = new Date();
+  arrival.setHours(parseInt(hour), parseInt(minute) - 15, 0, 0);
+  const arrivalHour = arrival.getHours().toString().padStart(2, '0');
+  const arrivalMinute = arrival.getMinutes().toString().padStart(2, '0');
+
+  // Cập nhật hiển thị (chỉ đọc)
+  document.getElementById('pickup-location-display').textContent = from;
+  document.getElementById('dropoff-location-display').textContent = to;
+  document.getElementById('pickup-time-display').textContent = `Trước ${arrivalHour}:${arrivalMinute} ${departureDate}`;
+}
+
+// Gọi khi khởi tạo (cùng với các hàm khác)
+initializeDisplay();
+renderSeats();
+initializePickupDropoff();  // Thêm dòng này
+
+
+document.getElementById('cancel-btn').addEventListener('click', function() {
+  // Ưu tiên: quay lại trang trước (nếu có lịch sử)
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    // Nếu không có lịch sử → về trang chủ
+    window.location.href = "{% url 'index' %}";
+  }
+});
+
+document.getElementById('payment-btn').addEventListener('click', function() {
+  if (selectedSeats.size === 0) {
+    alert('Vui lòng chọn ít nhất 1 ghế!');
+    return;
+  }
+  if (!document.getElementById('terms-agree').checked) {
+    alert('Vui lòng chấp nhận điều khoản!');
+    return;
+  }
+
+  const gmail = document.getElementById('gmail-input').value.trim();
+  const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+  if (!gmail) {
+    alert('Vui lòng nhập email Gmail!');
+    return;
+  }
+  if (!gmailRegex.test(gmail)) {
+    alert('Email phải là Gmail hợp lệ (ví dụ: abc@gmail.com)!');
+    return;
+  }
+
+  // Thêm: Lấy và validate phone
+  const phone = document.getElementById('phone-input').value.trim();
+  const phoneRegex = /^\+?84\d{9,10}$/;  // Regex cho số VN: 0 hoặc +84, 10-11 số
+
+  if (!phone) {
+    alert('Vui lòng nhập số điện thoại!');
+    return;
+  }
+  if (!phoneRegex.test(phone)) {
+    alert('Số điện thoại không hợp lệ! Ví dụ: 0912345678 hoặc +84912345678');
+    return;
+  }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const seats = Array.from(selectedSeats).join(',');
+
+  const paymentUrl = "{% url 'payment' %}?seats=" + seats +
+    "&from=" + (urlParams.get('from') || '') +
+    "&to=" + (urlParams.get('to') || '') +
+    "&date=" + (urlParams.get('date') || '') +
+    "&time=" + (urlParams.get('time') || '') +
+    "&price=" + price +
+    "&gmail=" + encodeURIComponent(gmail) +
+    "&phone=" + encodeURIComponent(phone);  // Thêm phone vào URL
+
+  window.location.href = paymentUrl;
+});
+
+</script>
+
+{% endblock %}

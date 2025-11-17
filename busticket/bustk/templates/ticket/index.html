@@ -1,0 +1,976 @@
+{% extends "ticket/base.html" %}
+{% load static %}
+{% block title %} Trang Chủ - Đặt Vé Xe Buýt Online {% endblock %}
+
+{% block extra_css %}
+<!-- Bootstrap 5 CSS (required for theme) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+
+<!-- Custom CSS fixes -->
+<style>
+    .search-form { position: relative !important; overflow: visible !important; }
+    .select2-container--open .select2-dropdown { z-index: 1055; } /* Higher than Bootstrap modals */
+    .select2-container--bootstrap-5 .select2-selection {
+        border-radius: 6px !important;
+        height: 44px;
+        padding: 0 0.75rem;
+        font-size: 0.95rem;
+        border: 1px solid #d0d0d0;
+        display: flex;
+        align-items: center;
+        flex: 1 1 auto;
+    }
+    .select2-container--bootstrap-5 .select2-selection__rendered {
+        line-height: 1.2 !important;
+        color: #333;
+    }
+    .select2-container .select2-selection--single .select2-selection__rendered {
+        padding-left: 0 !important;
+    }
+    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__arrow {
+        height: 42px;
+    }
+    .select2-container--bootstrap-5.select2-container--focus .select2-selection,
+    .select2-container--bootstrap-5.select2-container--open .select2-selection {
+        border-color: #2c5aa0;
+        box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.1);
+    }
+    .input-group {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        height: 44px;
+    }
+    .input-group-text {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        padding: 0;
+        border-right: none;
+        height: 100%;
+    }
+    .input-group .select2-container {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+    }
+    .input-group .select2-selection--single {
+        height: 100% !important;
+        display: flex !important;
+        align-items: center;
+    }
+    .input-group .form-control {
+        height: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <img src="{% static 'bia.png' %}" alt="Banner xe buýt" class="hero-img">
+
+
+</div>
+
+<div class="container mt-5">
+    <!-- Search Form -->
+    <div class="search-container">
+        <div class="search-form">
+            <!-- Trip Type Selector (giữ nguyên) -->
+            <div class="trip-type-selector">
+                <div class="form-check trip-type">
+                    <input class="form-check-input" type="radio" name="trip_type" id="one_way" value="one_way" checked>
+                    <label class="form-check-label" for="one_way">
+                        <i class="fas fa-arrow-right"></i> Một chiều
+                    </label>
+                </div>
+                <div class="form-check trip-type">
+                    <input class="form-check-input" type="radio" name="trip_type" id="round_trip" value="round_trip">
+                    <label class="form-check-label" for="round_trip">
+                        <i class="fas fa-exchange-alt"></i> Khứ hồi
+                    </label>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form method="GET" action="{% url 'search_trips' %}">
+                <!-- Inputs Grid -->
+                <div class="row g-3 align-items-end mb-3" id="input-row">
+                    <!-- Điểm đi -->
+                    <div class="col-lg-3 col-md-6">
+                        <label for="from_location" class="form-label">Điểm đi</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                            <select class="form-control select2" id="from_location" name="from_location" required>
+                                <option value="">Chọn tỉnh/thành</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Điểm đến -->
+                    <div class="col-lg-3 col-md-6">
+                        <label for="to_location" class="form-label">Điểm đến</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                            <select class="form-control select2" id="to_location" name="to_location" required>
+                                <option value="">Chọn tỉnh/thành</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Ngày đi -->
+                    <div class="col-lg-2 col-md-4">
+                        <label for="departure_date" class="form-label">Ngày đi</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                            <input type="date" class="form-control" id="departure_date" name="departure_date" required>
+                        </div>
+                    </div>
+
+                    <!-- Ngày về (ẩn mặc định) -->
+                    <div class="col-lg-2 col-md-4" id="return_date_group" style="display: none;">
+                        <label for="return_date" class="form-label">Ngày về</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                            <input type="date" class="form-control" id="return_date" name="return_date">
+                        </div>
+                    </div>
+
+                    <!-- Số vé -->
+                    <div class="col-lg-2 col-md-4">
+                        <label for="passengers" class="form-label">Số vé</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-users"></i></span>
+                            <input type="number" class="form-control" id="passengers" name="passengers" min="1" max="10" value="1" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NÚT TÌM CHUYẾN XE -->
+                <div class="d-flex justify-content-center">
+                    <button type="submit" class="btn btn-search btn-lg">
+                        <i class="fas fa-search"></i> Tìm chuyến xe
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Kết quả tìm kiếm -->
+    <div id="search-results-container" class="results-section mt-4" style="display: none;">
+        <div class="results-toolbar d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+                <span class="results-label text-uppercase text-muted fw-semibold">Kết quả tìm kiếm</span>
+                <h3 class="results-route mb-1" id="search-route-title">Đà Nẵng → Đà Lạt</h3>
+                <div class="results-meta text-muted" id="search-meta-info"></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="results-count badge text-bg-light text-primary fw-semibold" id="search-results-summary"></div>
+                <button id="back-to-search" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Tìm lại
+                </button>
+            </div>
+        </div>
+
+        <div class="results-layout">
+            <aside class="filters-panel">
+                <div class="filter-card">
+                    <div class="filter-card-header d-flex justify-content-between align-items-center">
+                        <h5 class="filter-title mb-0">Bộ lọc tìm kiếm</h5>
+                        <button type="button" class="btn btn-link p-0 filter-reset">Bỏ lọc</button>
+                    </div>
+
+                    <div class="filter-group">
+                        <p class="filter-group-title">Giờ đi</p>
+                        <div class="filter-chip-group">
+                            <button type="button" class="filter-chip" data-filter="time" data-value="0-6">
+                                Sáng sớm 00:00 - 06:00 <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="time" data-value="6-12">
+                                Buổi sáng 06:00 - 12:00 <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="time" data-value="12-18">
+                                Buổi chiều 12:00 - 18:00 <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="time" data-value="18-24">
+                                Buổi tối 18:00 - 24:00 <span class="filter-count">(0)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <p class="filter-group-title">Loại xe</p>
+                        <div class="filter-chip-group">
+                            <button type="button" class="filter-chip" data-filter="vehicle" data-value="Ghế">
+                                Ghế <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="vehicle" data-value="Giường">
+                                Giường <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="vehicle" data-value="Limousine">
+                                Limousine <span class="filter-count">(0)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <p class="filter-group-title">Hàng ghế</p>
+                        <div class="filter-chip-group">
+                            <button type="button" class="filter-chip" data-filter="seat_row" data-value="front">
+                                Hàng đầu <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="seat_row" data-value="middle">
+                                Hàng giữa <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="seat_row" data-value="back">
+                                Hàng cuối <span class="filter-count">(0)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <p class="filter-group-title">Tầng</p>
+                        <div class="filter-chip-group">
+                            <button type="button" class="filter-chip" data-filter="floor" data-value="upper">
+                                Tầng trên <span class="filter-count">(0)</span>
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="floor" data-value="lower">
+                                Tầng dưới <span class="filter-count">(0)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="results-content">
+                <div id="search-results" class="trip-card-list"></div>
+                <div id="no-results" class="no-results text-center py-5" style="display: none;">
+                    <p class="text-muted fs-5 mb-2">Không tìm thấy chuyến xe nào phù hợp.</p>
+                    <p class="text-muted mb-0">Hãy thay đổi bộ lọc hoặc chọn ngày khác.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Routes Section -->
+    <section class="popular-routes mt-5 mb-5">
+        <h2 class="section-title">TUYẾN PHỔ BIẾN</h2>
+        <p class="section-subtitle">Được khách hàng tin tưởng và lựa chọn</p>
+
+        <div class="row mt-4">
+            <!-- Route Card 1 -->
+            <div class="col-md-4 mb-4">
+                <div class="route-card">
+                    <div class="route-image">
+                        <img src="https://via.placeholder.com/300x150?text=Đà+Nẵng+-+Đà+Lạt" alt="Đà Nẵng - Đà Lạt">
+                        <span class="route-label">Tuyến xe từ<br>TP Hồ Chí Minh</span>
+                    </div>
+                    <div class="route-info">
+                        <h5>Đà Nẵng - Đà Lạt</h5>
+                        <div class="route-details">
+                            <div class="detail-item">
+                                <span class="label">550km</span>
+                                <span class="label">13 giờ</span>
+                                <span class="price">495.000đ</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">550km</span>
+                                <span class="label">13 giờ</span>
+                                <span class="price">495.000đ</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">550km</span>
+                                <span class="label">13 giờ</span>
+                                <span class="price">495.000đ</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-book-route">Chọn tuyến</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route Card 2 -->
+            <div class="col-md-4 mb-4">
+                <div class="route-card">
+                    <div class="route-image">
+                        <img src="https://via.placeholder.com/300x150?text=Đà+Nẵng+-+Cần+Thơ" alt="Đà Nẵng - Cần Thơ">
+                        <span class="route-label">Tuyến xe từ<br>TP Hồ Chí Minh</span>
+                    </div>
+                    <div class="route-info">
+                        <h5>Đà Nẵng - Cần Thơ</h5>
+                        <div class="route-details">
+                            <div class="detail-item">
+                                <span class="label">920km</span>
+                                <span class="label">18 giờ</span>
+                                <span class="price">650.000đ</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">920km</span>
+                                <span class="label">18 giờ</span>
+                                <span class="price">650.000đ</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">920km</span>
+                                <span class="label">18 giờ</span>
+                                <span class="price">650.000đ</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-book-route">Chọn tuyến</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route Card 3 -->
+            <div class="col-md-4 mb-4">
+                <div class="route-card">
+                    <div class="route-image">
+                        <img src="https://via.placeholder.com/300x150?text=Đà+Nẵng+-+Long+Xuyên" alt="Đà Nẵng - Long Xuyên">
+                        <span class="route-label">Tuyến xe từ<br>TP Hồ Chí Minh</span>
+                    </div>
+                    <div class="route-info">
+                        <h5>Đà Nẵng - Long Xuyên</h5>
+                        <div class="route-details">
+                            <div class="detail-item">
+                                <span class="label">850km</span>
+                                <span class="label">16 giờ</span>
+                                <span class="price">580.000đ</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">850km</span>
+                                <span class="label">16 giờ</span>
+                                <span class="price">580.000đ</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="label">850km</span>
+                                <span class="label">16 giờ</span>
+                                <span class="price">580.000đ</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-book-route">Chọn tuyến</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- CSS (giữ nguyên + fixes) -->
+<style>
+    /* [CSS gốc giữ nguyên] */
+    .hero-banner { position: relative; height: 400px; overflow: hidden; margin-bottom: 2rem; border-radius: 8px; }
+    .hero-img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(30, 58, 95, 0.6); }
+    .hero-content { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: white; z-index: 2; }
+    .hero-content h1 { font-size: 3rem; font-weight: 700; margin-bottom: 1rem; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
+    .hero-content p { font-size: 1.5rem; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3); }
+
+    .search-container { display: flex; justify-content: center; margin: -50px auto 50px; position: relative; z-index: 10; }
+    .search-form { background: white; border-radius: 12px; padding: 2rem; width: 100%; max-width: 1200px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); }
+    .trip-type-selector { display: flex; gap: 2rem; margin-bottom: 1.5rem; border-bottom: 1px solid #e0e0e0; padding-bottom: 1.5rem; }
+    .trip-type .form-check-input { width: 20px; height: 20px; margin-top: 0.25rem; cursor: pointer; accent-color: #2c5aa0; }
+    .trip-type .form-check-label { margin-left: 0.5rem; cursor: pointer; font-weight: 500; color: #333; }
+
+    .form-label { font-weight: 600; color: #1e3a5f; margin-bottom: 0.5rem; font-size: 0.95rem; }
+    .form-control, .input-group-text { border-radius: 6px; border: 1px solid #d0d0d0; padding: 0.75rem; font-size: 0.95rem; }
+    .form-control:focus { border-color: #2c5aa0; box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.1); }
+    .input-group-text { background-color: #f5f5f5; color: #1e3a5f; }
+
+    .btn-search { background: linear-gradient(135deg, #1e3a5f 0%, #2c5aa0 100%); color: white; border: none; padding: 0.75rem 2rem; font-weight: 600; border-radius: 8px; font-size: 1.1rem; min-width: 200px; transition: all 0.3s; }
+    .btn-search:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(44, 90, 160, 0.4); }
+
+    #input-row.centered { justify-content: center; }
+
+    .section-title { font-size: 2rem; font-weight: 700; color: #1e3a5f; text-align: center; margin-bottom: 0.5rem; }
+    .section-subtitle { text-align: center; color: #666; margin-bottom: 2rem; }
+
+    .route-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); transition: transform 0.3s, box-shadow 0.3s; }
+    .route-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12); }
+    .route-image { position: relative; height: 150px; overflow: hidden; }
+    .route-image img { width: 100%; height: 100%; object-fit: cover; }
+    .route-label { position: absolute; top: 10px; right: 10px; background: rgba(255, 107, 53, 0.9); color: white; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; text-align: center; line-height: 1.3; }
+    .route-info { padding: 1.5rem; }
+    .route-info h5 { font-size: 1.2rem; font-weight: 700; color: #1e3a5f; margin-bottom: 1rem; }
+    .detail-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-item .label { color: #666; }
+    .detail-item .price { color: #ff6b35; font-weight: 600; }
+    .btn-book-route { width: 100%; background-color: #ff6b35; color: white; border: none; padding: 0.75rem; border-radius: 6px; font-weight: 600; transition: background-color 0.3s; }
+    .btn-book-route:hover { background-color: #e55a25; }
+
+    #search-results .trip-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.3s; margin-bottom: 1rem; }
+    #search-results .trip-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .trip-info { padding: 1.25rem; }
+    .trip-time { font-size: 1.1rem; font-weight: 600; color: #1e3a5f; }
+    .trip-duration { color: #666; font-size: 0.9rem; }
+    .trip-price { font-size: 1.3rem; font-weight: 700; color: #ff6b35; }
+    .btn-select-trip { background: #ff6b35; color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 8px; font-weight: 600; width: 100%; }
+    .btn-select-trip:hover { background: #e55a25; }
+
+    .results-section { background: transparent; }
+    .results-toolbar .results-label { font-size: 0.75rem; letter-spacing: 0.08em; display: block; }
+    .results-toolbar .results-route { font-size: 1.6rem; font-weight: 700; color: #1e3a5f; }
+    .results-toolbar .results-meta { font-size: 0.95rem; }
+    .results-count { background: rgba(44, 90, 160, 0.08) !important; border: 1px solid rgba(44, 90, 160, 0.2); padding: 0.4rem 0.75rem; border-radius: 999px; }
+
+    .results-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
+    .filters-panel { flex: 0 0 260px; position: sticky; top: 100px; }
+    .filter-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 12px 30px rgba(31, 41, 55, 0.08); border: 1px solid rgba(226, 232, 240, 0.8); }
+    .filter-card-header { margin-bottom: 1.25rem; }
+    .filter-title { font-size: 1.05rem; font-weight: 700; color: #1e3a5f; }
+    .filter-reset { font-size: 0.85rem; color: #2c5aa0; text-decoration: none; }
+    .filter-reset:hover { color: #1e3a5f; text-decoration: underline; }
+
+    .filter-group { margin-bottom: 1.5rem; }
+    .filter-group:last-child { margin-bottom: 0; }
+    .filter-group-title { font-weight: 600; color: #1e3a5f; margin-bottom: 0.75rem; }
+    .filter-chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .filter-chip {
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background-color: white;
+        color: #1e293b;
+        border-radius: 999px;
+        padding: 0.35rem 0.85rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    .filter-chip:hover {
+        border-color: #2c5aa0;
+        color: #2c5aa0;
+        box-shadow: 0 6px 16px rgba(44, 90, 160, 0.15);
+    }
+    .filter-chip.active {
+        background-color: #2c5aa0;
+        border-color: #2c5aa0;
+        color: white;
+        box-shadow: 0 4px 12px rgba(44, 90, 160, 0.25);
+    }
+    .filter-chip.active:hover {
+        background-color: #1e3a5f;
+        border-color: #1e3a5f;
+        color: white;
+    }
+    .filter-count {
+        font-weight: 600;
+        margin-left: 0.25rem;
+    }
+
+    .results-content { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1rem; }
+    .trip-card-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .trip-card {
+        background: white;
+        border-radius: 18px;
+        padding: 1.5rem;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .trip-card-header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 1.5rem;
+        align-items: center;
+    }
+
+    .trip-time-col { display: flex; flex-direction: column; gap: 0.25rem; }
+    .trip-time-col .time { font-size: 1.35rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 0.4rem; }
+    .trip-time-col .time::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .trip-time-col.end .time::before { background: #f97316; }
+    .trip-time-col .station { font-size: 0.9rem; color: #64748b; }
+    .trip-time-col.end { text-align: right; align-items: flex-end; }
+
+    .trip-card-divider { text-align: center; color: #64748b; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem; align-items: center; }
+    .trip-card-divider .duration { font-weight: 600; color: #1e3a5f; font-size: 1rem; }
+    .trip-card-divider .divider-line { width: 48px; height: 1px; background: rgba(148, 163, 184, 0.6); }
+    .trip-card-divider .duration-note { font-size: 0.75rem; color: #94a3b8; letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .trip-card-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.9rem; color: #475569; }
+    .trip-card-meta span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .trip-card-meta .separator { color: #cbd5f5; font-weight: 700; }
+    .trip-chip-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .trip-chip {
+        background: rgba(44, 90, 160, 0.08);
+        color: #2c5aa0;
+        border-radius: 999px;
+        padding: 0.25rem 0.75rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .trip-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .trip-card-price { font-size: 1.4rem; font-weight: 700; color: #ff6b35; }
+    .trip-card-footer .btn-select-trip { width: auto; padding: 0.65rem 1.5rem; border-radius: 999px; font-size: 0.95rem; }
+
+    .no-results { background: white; border-radius: 16px; border: 1px dashed rgba(148, 163, 184, 0.6); }
+
+    @media (max-width: 768px) {
+        .hero-content h1 { font-size: 1.8rem; }
+        .hero-content p { font-size: 1rem; }
+        .search-form { margin: -30px 1rem 2rem; padding: 1.5rem 1rem; }
+        .trip-type-selector { gap: 1rem; }
+        .btn-search { width: 100%; max-width: 300px; margin: 0 auto; }
+        .results-layout { flex-direction: column; }
+        .filters-panel { position: static; width: 100%; }
+        .trip-card-header { grid-template-columns: 1fr; gap: 1rem; text-align: left; }
+        .trip-time-col .time::before { display: none; }
+        .trip-card-footer { flex-direction: column; align-items: flex-start; }
+        .trip-card-footer .btn-select-trip { width: 100%; }
+        .trip-chip-list { flex-direction: column; align-items: flex-start; }
+    }
+</style>
+
+<!-- Scripts (jQuery first, then Select2, then custom) -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/i18n/vi.js"></script>
+
+<script>
+    // Danh sách 63 tỉnh/thành Việt Nam (nguồn: Tổng cục Thống kê 2025)
+    const provinces = [
+        "Hà Nội", "TP Hồ Chí Minh", "Đà Nẵng", "Hải Phòng", "Cần Thơ",
+        "An Giang", "Bà Rịa - Vũng Tàu", "Bắc Giang", "Bắc Kạn", "Bạc Liêu",
+        "Bắc Ninh", "Bến Tre", "Bình Định", "Bình Dương", "Bình Phước",
+        "Bình Thuận", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Đắk Nông",
+        "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Giang",
+        "Hà Nam", "Hà Tĩnh", "Hải Dương", "Hậu Giang", "Hòa Bình",
+        "Hưng Yên", "Khánh Hòa", "Kiên Giang", "Kon Tum", "Lai Châu",
+        "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Long An", "Nam Định",
+        "Nghệ An", "Ninh Bình", "Ninh Thuận", "Phú Thọ", "Phú Yên",
+        "Quảng Bình", "Quảng Nam", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị",
+        "Sóc Trăng", "Sơn La", "Tây Ninh", "Thái Bình", "Thái Nguyên",
+        "Thanh Hóa", "Thừa Thiên Huế", "Tiền Giang", "Trà Vinh", "Tuyên Quang",
+        "Vĩnh Long", "Vĩnh Phúc", "Yên Bái"
+    ];
+
+$(document).ready(function() {
+        // 1. Append options
+        const $from = $('#from_location');
+        const $to = $('#to_location');
+        provinces.forEach(p => {
+            $from.append(new Option(p, p, false, false));
+            $to.append(new Option(p, p, false, false));
+        });
+
+        // 2. Custom matcher để remove accents (không dấu)
+        function accentInsensitiveMatcher(params, data) {
+            if ($.trim(params.term) === '') {
+                return data;  // Không gõ → hiển thị tất cả
+            }
+            // Normalize remove diacritics
+            const normalizedTerm = params.term.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+            const normalizedText = data.text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+            if (normalizedText.indexOf(normalizedTerm) > -1) {
+                return data;
+            }
+            return null;
+        }
+
+        // 3. Init Select2 với matcher
+        const select2Config = {
+            theme: 'bootstrap-5',
+            language: 'vi',
+            placeholder: 'Chọn tỉnh/thành',
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('.search-form'),
+            minimumResultsForSearch: 0,  // Luôn hiện search box khi click
+            matcher: accentInsensitiveMatcher  // Matcher không dấu
+        };
+
+        $('.select2').select2(select2Config);
+
+        function refreshToOptions() {
+            const fromVal = $from.val();
+            $to.find('option').prop('disabled', false);
+            if (fromVal) {
+                $to.find(`option[value="${fromVal}"]`).prop('disabled', true);
+                if ($to.val() === fromVal) {
+                    $to.val(null).trigger('change');
+                }
+            }
+            $to.trigger('change.select2');
+        }
+
+        // 4. Update alignment và ẩn/hiện ngày về (giữ nguyên)
+        function updateAlignment() {
+            const isOneWay = $('#one_way').is(':checked');
+            $('#return_date_group').toggle(!isOneWay);
+            $('#input-row').toggleClass('centered', isOneWay);
+        }
+        updateAlignment();
+        $('input[name="trip_type"]').on('change', updateAlignment);
+        refreshToOptions();
+
+        // 5. Ngày min = hôm nay (giữ nguyên)
+        const today = new Date().toISOString().split('T')[0];
+        $('#departure_date, #return_date').attr('min', today);
+
+        // 6. Ngăn trùng điểm (áp dụng matcher khi re-init)
+        $from.on('change', function() {
+            refreshToOptions();
+        });
+
+        $to.on('change', function() {
+            if ($(this).val() === $from.val()) {
+                alert('Điểm đi và điểm đến không được trùng nhau!');
+                $(this).val(null).trigger('change');
+                setTimeout(() => $(this).select2('open'), 0);
+            }
+        });
+
+        // === 5. Tuyến phổ biến ===
+        $('.btn-book-route').on('click', () => alert('Chức năng sẽ được cập nhật'));
+
+        // === 6. Tìm kiếm với kết quả random ===
+        const form = $('.search-form form')[0];
+        const resultsContainer = $('#search-results-container');
+        const resultsDiv = $('#search-results');
+        const noResultsDiv = $('#no-results');
+        const popularSection = $('.popular-routes');
+        const backButton = $('#back-to-search');
+        const routeTitle = $('#search-route-title');
+        const metaInfo = $('#search-meta-info');
+        const resultsSummary = $('#search-results-summary');
+        
+        // Lưu trữ dữ liệu gốc để lọc
+        let allTrips = [];
+
+        // Hàm tạo số random trong khoảng
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Hàm tạo kết quả tìm kiếm random
+        function generateRandomTrips(fromLocation, toLocation, departureDate, numTrips) {
+            const vehicleTypes = ['Giường nằm', 'Ghế ngồi', 'Limousine', 'Xe giường VIP', 'Xe khách 45 chỗ'];
+            const vehicleTypeMap = {
+                'Ghế ngồi': 'Ghế',
+                'Giường nằm': 'Giường',
+                'Xe giường VIP': 'Giường',
+                'Limousine': 'Limousine',
+                'Xe khách 45 chỗ': 'Ghế'
+            };
+            const seatRows = ['front', 'middle', 'back'];
+            const floors = ['upper', 'lower'];
+            const trips = [];
+
+            for (let i = 0; i < numTrips; i++) {
+                // Random giờ đi (từ 5h sáng đến 22h tối)
+                const departureHour = randomInt(5, 22);
+                const departureMinute = randomInt(0, 59);
+                
+                // Random thời gian di chuyển (từ 2-12 giờ)
+                const durationHours = randomInt(2, 12);
+                const durationMinutes = randomInt(0, 59);
+                
+                // Tạo ngày giờ đi
+                const departureDateTime = new Date(departureDate);
+                departureDateTime.setHours(departureHour, departureMinute, 0, 0);
+                
+                // Tạo ngày giờ đến
+                const arrivalDateTime = new Date(departureDateTime);
+                arrivalDateTime.setHours(arrivalDateTime.getHours() + durationHours);
+                arrivalDateTime.setMinutes(arrivalDateTime.getMinutes() + durationMinutes);
+
+                const vehicleType = vehicleTypes[randomInt(0, vehicleTypes.length - 1)];
+
+                trips.push({
+                    id: randomInt(1000, 9999),
+                    departure_location: fromLocation,
+                    arrival_location: toLocation,
+                    departure_time: departureDateTime.toISOString(),
+                    arrival_time: arrivalDateTime.toISOString(),
+                    vehicle_type: vehicleType,
+                    vehicle_type_filter: vehicleTypeMap[vehicleType] || 'Ghế',
+                    available_seats: randomInt(8, 45),
+                    price: randomInt(250000, 1500000),
+                    seat_row: seatRows[randomInt(0, seatRows.length - 1)],
+                    floor: floors[randomInt(0, floors.length - 1)]
+                });
+            }
+
+            // Sắp xếp theo giờ đi (sớm nhất trước)
+            return trips.sort((a, b) => new Date(a.departure_time) - new Date(b.departure_time));
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const fromLocation = $('#from_location').val();
+            const toLocation = $('#to_location').val();
+            const departureDate = $('#departure_date').val();
+            const returnDate = $('#return_date').val();
+            const passengers = $('#passengers').val();
+            const isRoundTrip = $('#round_trip').is(':checked');
+
+            // Validate
+            if (!fromLocation || !toLocation || !departureDate) {
+                alert('Vui lòng điền đầy đủ thông tin tìm kiếm!');
+                return;
+            }
+
+            // Cập nhật tiêu đề & thông tin phụ
+            routeTitle.text(`${fromLocation} → ${toLocation}`);
+            const metaPieces = [`Ngày đi ${formatDate(departureDate)}`];
+            if (isRoundTrip && returnDate) {
+                metaPieces.push(`Ngày về ${formatDate(returnDate)}`);
+            }
+            metaPieces.push(`${passengers} hành khách`);
+            metaInfo.text(metaPieces.join(' • '));
+
+            // Tạo 5-10 kết quả random
+            const numTrips = randomInt(5, 10);
+            allTrips = generateRandomTrips(fromLocation, toLocation, departureDate, numTrips);
+
+            // Reset filters
+            $('.filter-chip').removeClass('active');
+            
+            // Cập nhật số lượng và hiển thị kết quả
+            updateFilterCounts(allTrips);
+            applyFilters();
+
+            // Hiển thị kết quả
+            popularSection.hide();
+            resultsContainer.show();
+            window.scrollTo({ top: resultsContainer.offset().top - 80, behavior: 'smooth' });
+        });
+
+        // Hàm cập nhật số lượng trong mỗi filter
+        function updateFilterCounts(trips) {
+            // Đếm theo giờ đi
+            const timeCounts = { '0-6': 0, '6-12': 0, '12-18': 0, '18-24': 0 };
+            trips.forEach(trip => {
+                const hour = new Date(trip.departure_time).getHours();
+                if (hour >= 0 && hour < 6) timeCounts['0-6']++;
+                else if (hour >= 6 && hour < 12) timeCounts['6-12']++;
+                else if (hour >= 12 && hour < 18) timeCounts['12-18']++;
+                else if (hour >= 18 && hour < 24) timeCounts['18-24']++;
+            });
+            $('.filter-chip[data-filter="time"]').each(function() {
+                const value = $(this).data('value');
+                $(this).find('.filter-count').text(`(${timeCounts[value] || 0})`);
+            });
+
+            // Đếm theo loại xe
+            const vehicleCounts = {};
+            trips.forEach(trip => {
+                const type = trip.vehicle_type_filter;
+                vehicleCounts[type] = (vehicleCounts[type] || 0) + 1;
+            });
+            $('.filter-chip[data-filter="vehicle"]').each(function() {
+                const value = $(this).data('value');
+                $(this).find('.filter-count').text(`(${vehicleCounts[value] || 0})`);
+            });
+
+            // Đếm theo hàng ghế
+            const seatRowCounts = {};
+            trips.forEach(trip => {
+                const row = trip.seat_row;
+                seatRowCounts[row] = (seatRowCounts[row] || 0) + 1;
+            });
+            $('.filter-chip[data-filter="seat_row"]').each(function() {
+                const value = $(this).data('value');
+                $(this).find('.filter-count').text(`(${seatRowCounts[value] || 0})`);
+            });
+
+            // Đếm theo tầng
+            const floorCounts = {};
+            trips.forEach(trip => {
+                const floor = trip.floor;
+                floorCounts[floor] = (floorCounts[floor] || 0) + 1;
+            });
+            $('.filter-chip[data-filter="floor"]').each(function() {
+                const value = $(this).data('value');
+                $(this).find('.filter-count').text(`(${floorCounts[value] || 0})`);
+            });
+        }
+
+        // Hàm áp dụng bộ lọc
+        function applyFilters() {
+            if (allTrips.length === 0) return;
+
+            // Lấy các filter đang active
+            const activeFilters = {
+                time: [],
+                vehicle: [],
+                seat_row: [],
+                floor: []
+            };
+
+            $('.filter-chip.active').each(function() {
+                const filterType = $(this).data('filter');
+                const filterValue = $(this).data('value');
+                if (activeFilters[filterType]) {
+                    activeFilters[filterType].push(filterValue);
+                }
+            });
+
+            // Lọc dữ liệu
+            let filteredTrips = allTrips.filter(trip => {
+                // Lọc theo giờ đi
+                if (activeFilters.time.length > 0) {
+                    const hour = new Date(trip.departure_time).getHours();
+                    let matchesTime = false;
+                    activeFilters.time.forEach(timeRange => {
+                        const [min, max] = timeRange.split('-').map(Number);
+                        if (hour >= min && hour < max) matchesTime = true;
+                    });
+                    if (!matchesTime) return false;
+                }
+
+                // Lọc theo loại xe
+                if (activeFilters.vehicle.length > 0) {
+                    if (!activeFilters.vehicle.includes(trip.vehicle_type_filter)) return false;
+                }
+
+                // Lọc theo hàng ghế
+                if (activeFilters.seat_row.length > 0) {
+                    if (!activeFilters.seat_row.includes(trip.seat_row)) return false;
+                }
+
+                // Lọc theo tầng
+                if (activeFilters.floor.length > 0) {
+                    if (!activeFilters.floor.includes(trip.floor)) return false;
+                }
+
+                return true;
+            });
+
+            // Hiển thị kết quả
+            if (filteredTrips.length > 0) {
+                noResultsDiv.hide();
+                resultsDiv.show();
+                renderTrips(filteredTrips);
+                resultsSummary.text(`${filteredTrips.length} chuyến xe phù hợp`);
+            } else {
+                noResultsDiv.show();
+                resultsDiv.hide();
+                resultsSummary.text('0 chuyến xe phù hợp');
+            }
+        }
+
+        // Event handlers cho filter chips
+        $(document).on('click', '.filter-chip', function() {
+            $(this).toggleClass('active');
+            applyFilters();
+        });
+
+        // Event handler cho nút "Bỏ lọc"
+        $(document).on('click', '.filter-reset', function() {
+            $('.filter-chip').removeClass('active');
+            applyFilters();
+        });
+
+        backButton.on('click', () => {
+            resultsContainer.hide();
+            popularSection.show();
+            resultsDiv.empty();
+            resultsSummary.text('');
+            metaInfo.text('');
+            allTrips = [];
+        });
+
+        // Lưu trữ thông tin trips để truy cập khi click
+        let tripsData = {};
+        
+        function renderTrips(trips) {
+            const cardsHtml = trips.map(trip => {
+                const duration = calculateDuration(trip.departure_time, trip.arrival_time);
+                // Lưu thông tin trip
+                tripsData[trip.id] = trip;
+                
+                return `
+                    <div class="trip-card">
+                        <div class="trip-card-header">
+                            <div class="trip-time-col">
+                                <span class="time">${formatTime(trip.departure_time)}</span>
+                                <span class="station">${trip.departure_location}</span>
+                            </div>
+                            <div class="trip-card-divider">
+                                <span class="duration">${duration}</span>
+                                <span class="divider-line"></span>
+                                <span class="duration-note">Trung chuyển</span>
+                            </div>
+                            <div class="trip-time-col end text-end">
+                                <span class="time">${formatTime(trip.arrival_time)}</span>
+                                <span class="station">${trip.arrival_location}</span>
+                            </div>
+                        </div>
+                        <div class="trip-card-meta">
+                            <span><i class="fas fa-bus me-1"></i>${trip.vehicle_type}</span>
+                            <span class="separator">•</span>
+                            <span>${trip.available_seats} chỗ trống</span>
+                            <span class="separator">•</span>
+                            <span>Không ghép khách</span>
+                        </div>
+                        <div class="trip-chip-list">
+                            <span class="trip-chip"><i class="fas fa-random"></i> Trung chuyển</span>
+                            <span class="trip-chip"><i class="fas fa-file-contract"></i> Chính sách linh hoạt</span>
+                        </div>
+                        <div class="trip-card-footer">
+                            <div class="trip-card-price">${formatPrice(trip.price)}</div>
+                            <button class="btn btn-select-trip" onclick="selectTrip(${trip.id})">
+                                Chọn chuyến
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+            resultsDiv.html(cardsHtml);
+        }
+
+        function formatTime(dt) { return new Date(dt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }); }
+        function formatPrice(p) { return new Intl.NumberFormat('vi-VN').format(p) + 'đ'; }
+        function calculateDuration(s, e) {
+            const diff = Math.max((new Date(e) - new Date(s)) / 60000, 0);
+            const h = Math.floor(diff / 60);
+            const m = Math.round(diff % 60);
+            const parts = [];
+            if (h > 0) parts.push(`${h} giờ`);
+            if (m > 0) parts.push(`${m} phút`);
+            return parts.join(' ') || '0 phút';
+        }
+        function formatDate(dateStr) {
+            return new Date(dateStr).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+        
+        window.selectTrip = function(id) {
+            const trip = tripsData[id];
+            if (!trip) {
+                alert('Không tìm thấy thông tin chuyến!');
+                return;
+            }
+            
+            // Format thông tin để truyền qua URL
+            const from = encodeURIComponent(trip.departure_location);
+            const to = encodeURIComponent(trip.arrival_location);
+            const depTime = new Date(trip.departure_time);
+            const date = depTime.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+            const time = depTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const weekday = depTime.toLocaleDateString('vi-VN', { weekday: 'short' });
+            
+            // Chuyển đến trang chọn ghế
+            const seatSelectionUrl = `{% url 'seat_selection' %}?from=${from}&to=${to}&date=${date}&time=${time}&price=${trip.price}&id=${id}`;
+            window.location.href = seatSelectionUrl;
+        };
+    });
+</script>
+{% endblock %}

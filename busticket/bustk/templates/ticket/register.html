@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký - BusTicket</title>
+    <style>
+        body {font-family: 'Segoe UI', sans-serif; background: #f5f5f5; margin: 0; padding: 0;}
+        .register-container {
+            width: 400px; margin: 60px auto; background: white; padding: 30px;
+            border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .form-group {margin-bottom: 15px;}
+        label {display:block; margin-bottom:5px; color:#333;}
+        input {
+            width:100%; padding:10px; border:1px solid #ddd; border-radius:6px;
+            box-sizing:border-box;
+        }
+        button {
+            width:100%; padding:12px; border:none; background:#2c3e50;
+            color:white; font-weight:bold; border-radius:6px; cursor:pointer;
+        }
+        button:hover {background:#1a252f;}
+        .error, .success {margin-bottom:10px; padding:10px; border-radius:6px; display:none;}
+        .error {background:#fee; color:#c33;}
+        .success {background:#efe; color:#393;}
+
+        /* MODAL */
+        #otpModal {
+            display:none;
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.5);
+            align-items:center; justify-content:center;
+            z-index: 1000;
+        }
+        #otpBox {
+            position: relative;
+            background:white; padding:30px; border-radius:10px; text-align:center; width:350px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 8px; right: 8px;
+            width: 28px; height: 28px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 18px;
+            color: #666;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .close-btn:hover {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #555;
+        }
+        .login-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .modal-msg {
+            margin: 15px 0 10px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+        }
+        .modal-error {background:#fee; color:#c33;}
+        .modal-success {background:#efe; color:#393;}
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <h2>Đăng ký tài khoản</h2>
+    <div class="error" id="errorMsg"></div>
+    <div class="success" id="successMsg"></div>
+
+    <form id="registerForm">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Họ và tên</label>
+            <input type="text" id="fullname" name="fullname" required>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="tel" id="phone" name="phone" required>
+        </div>
+        <div class="form-group">
+            <label>Tên đăng nhập</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="password" name="password" required minlength="8">
+        </div>
+        <button type="button" id="btnSendOTP">Gửi mã OTP</button>
+
+        <div class="login-link">
+            Bạn đã có tài khoản? <a href="/login/">Đăng nhập</a>
+        </div>
+    </form>
+</div>
+
+<!-- POPUP OTP -->
+<div id="otpModal">
+    <div id="otpBox">
+        <button class="close-btn" id="closeModal">×</button>
+
+        <h3>Nhập mã OTP</h3>
+        <p>Mã đã gửi đến email của bạn</p>
+
+        <!-- THÔNG BÁO TRONG POPUP -->
+        <div class="modal-msg modal-error" id="modalError"></div>
+        <div class="modal-msg modal-success" id="modalSuccess"></div>
+
+        <input type="text" id="otpInput" placeholder="Nhập 6 số OTP" maxlength="6"
+               style="padding:10px;width:100%;text-align:center;font-size:18px; margin:15px 0;">
+        <button id="btnVerifyOTP" style="margin-top:10px; width:100%;">Xác nhận</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    function closeOTPModal() {
+        document.getElementById('otpModal').style.display = 'none';
+        document.getElementById('otpInput').value = '';
+        hideModalMessages();
+    }
+
+    function hideModalMessages() {
+        document.getElementById('modalError').style.display = 'none';
+        document.getElementById('modalSuccess').style.display = 'none';
+    }
+
+    document.getElementById('closeModal').onclick = closeOTPModal;
+    document.getElementById('otpModal').onclick = function(e) {
+        if (e.target === this) closeOTPModal();
+    };
+
+    // === GỬI OTP – KIỂM TRA EMAIL VÀ USERNAME TRƯỚC ===
+    document.getElementById('btnSendOTP').onclick = async () => {
+        const fullname = document.getElementById('fullname').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+
+        // === 1. KIỂM TRA TRƯỚC KHI GỬI ===
+        if (!fullname || !email || !phone || !username || !password) {
+            return showError('Vui lòng điền đầy đủ thông tin!');
+        }
+        if (password.length < 8) {
+            return showError('Mật khẩu phải ít nhất 8 ký tự!');
+        }
+        if (!/^\d{10,11}$/.test(phone)) {
+            return showError('Số điện thoại phải có 10-11 chữ số!');
+        }
+
+        const btn = document.getElementById('btnSendOTP');
+        btn.disabled = true;
+        btn.textContent = 'Đang gửi...';
+
+        try {
+            // === 2. GỬI ĐẦY ĐỦ: email, username, phone ===
+            const res = await fetch('/send-otp/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: new URLSearchParams({ email, username, phone })  // ← ĐÃ SỬA: thêm phone + đóng });
+            });
+
+            const data = await res.json();
+
+            if (data.status === 'ok') {
+                document.getElementById('otpModal').style.display = 'flex';
+                showModalSuccess('OTP đã được gửi! Kiểm tra email.');
+            } else {
+                showError(data.message || 'Gửi OTP thất bại!');
+            }
+        } catch (err) {
+            showError('Lỗi kết nối. Vui lòng thử lại.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Gửi mã OTP';
+        }
+    };
+
+    // === XÁC NHẬN OTP ===
+    document.getElementById('btnVerifyOTP').onclick = async () => {
+        const otp = document.getElementById('otpInput').value.trim();
+        if (!otp || otp.length !== 6 || !/^\d+$/.test(otp)) {
+            return showModalError('Vui lòng nhập đúng 6 số OTP!');
+        }
+
+        const btn = document.getElementById('btnVerifyOTP');
+        btn.disabled = true;
+        btn.textContent = 'Đang xác nhận...';
+
+        const email = document.getElementById('email').value;
+        const fullname = document.getElementById('fullname').value;
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const phone = document.getElementById('phone').value;
+
+        try {
+            const res = await fetch('/verify-otp/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+        body: new URLSearchParams({ email, otp, fullname, username, password, phone })            });
+            const data = await res.json();
+
+            if (data.status === 'ok') {
+                showModalSuccess('Đăng ký thành công! Đang chuyển...');
+                setTimeout(() => {
+                    closeOTPModal();
+                    window.location.replace('/login/');
+                }, 1500);
+            } else {
+                showModalError(data.message || 'Mã OTP không đúng!');
+            }
+        } catch (err) {
+            showModalError('Lỗi kết nối. Vui lòng thử lại.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Xác nhận';
+        }
+    };
+
+    // === HIỂN THỊ THÔNG BÁO ===
+    function showError(msg) {
+        const e = document.getElementById('errorMsg');
+        e.textContent = msg;
+        e.style.display = 'block';
+        setTimeout(() => e.style.display = 'none', 4000);
+    }
+    function showSuccess(msg) {
+        const s = document.getElementById('successMsg');
+        s.textContent = msg;
+        s.style.display = 'block';
+        setTimeout(() => s.style.display = 'none', 4000);
+    }
+
+    function showModalError(msg) {
+        const e = document.getElementById('modalError');
+        e.textContent = msg;
+        e.style.display = 'block';
+        setTimeout(() => e.style.display = 'none', 4000);
+    }
+    function showModalSuccess(msg) {
+        const s = document.getElementById('modalSuccess');
+        s.textContent = msg;
+        s.style.display = 'block';
+        setTimeout(() => s.style.display = 'none', 4000);
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    window.showError = showError;
+    window.showSuccess = showSuccess;
+    window.showModalError = showModalError;
+    window.showModalSuccess = showModalSuccess;
+    window.getCookie = getCookie;
+});
+</script>
+</body>
+</html>

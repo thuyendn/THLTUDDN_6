@@ -1,0 +1,594 @@
+{% extends "ticket/base.html" %}
+{% load static %}
+
+{% block title %}Thanh Toán - DaNaGo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-page {
+        background-color: #f8f9fa;
+        min-height: calc(100vh - 200px);
+        padding: 2rem 0;
+    }
+    
+    .hero-banner {
+        position: relative;
+        height: 350px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        border-radius: 8px;
+        /* Removed white background and padding to show only banner image */
+    }
+    .hero-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .back-link {
+        color: #2c5aa0;
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 1rem;
+        display: inline-block;
+    }
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    .page-header {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .page-header h2 {
+        margin: 0;
+        color: #1e3a5f;
+        font-size: 1.75rem;
+        font-weight: 700;
+        text-align: center;
+    }
+    .page-header .route-date {
+        color: #666;
+        margin-top: 0.5rem;
+        text-align: center;
+        font-size: 0.95rem;
+    }
+
+    .payment-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .payment-methods-section {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        grid-column: 1;
+        height: fit-content;
+    }
+    .payment-methods-section h3 {
+        color: #1e3a5f;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .payment-option {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .payment-option:hover {
+        border-color: #2c5aa0;
+        background-color: #f0f5ff;
+    }
+    .payment-option input[type="radio"] {
+        margin-right: 1rem;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #2c5aa0;
+    }
+    .payment-option label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+        cursor: pointer;
+        flex: 1;
+        font-weight: 500;
+    }
+    .payment-option img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        background: #f5f5f5;
+        padding: 4px;
+        border-radius: 4px;
+    }
+
+    .payment-middle-section {
+        grid-column: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* Merge total payment and QR code into single white background */
+    .qr-payment-wrapper {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .total-payment {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .total-payment-label {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+    .total-payment-amount {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #ff6b35;
+    }
+
+    .qr-code-section {
+        text-align: center;
+    }
+    .qr-timer {
+        color: #ff6b35;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+    .qr-code-box {
+        background: white;
+        border: 3px solid #0066ff;
+        border-radius: 8px;
+        padding: 1rem;
+        display: inline-block;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+    .qr-code-box img {
+        width: 200px;
+        height: 200px;
+        display: block;
+    }
+
+    /* Styled instructions to match design reference */
+    .qr-instructions {
+        text-align: left;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+    }
+    .qr-instructions h4 {
+        color: #2c5aa0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        margin-top: 0;
+    }
+    .qr-instructions ol {
+        padding-left: 0;
+        color: #666;
+        line-height: 1.8;
+        margin: 0;
+    }
+    .qr-instructions li {
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+        padding-left: 2rem;
+        position: relative;
+    }
+    .qr-instructions li::before {
+        content: attr(data-number);
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        background: #666;
+        color: white;
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .info-panel {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        grid-column: 3;
+        /* Removed overflow-y and max-height to eliminate scrollbar */
+    }
+    .info-panel h3 {
+        color: #1e3a5f;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        margin-top: 0;
+    }
+
+    .info-section {
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .info-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+    }
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+    .info-item .label {
+        color: #666;
+    }
+    .info-item .value {
+        color: #1e3a5f;
+        font-weight: 600;
+        text-align: right;
+        max-width: 50%;
+        word-break: break-word;
+    }
+    .info-item .value.email-masked {
+        color: #666;
+    }
+    .info-item .value.phone-masked {
+        color: #666;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: #1e3a5f;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    .section-title i {
+        color: #ff6b35;
+        font-size: 0.8rem;
+    }
+
+    @media (max-width: 1200px) {
+        .payment-layout {
+            grid-template-columns: 1fr 1fr;
+        }
+        .payment-middle-section {
+            grid-column: 2;
+        }
+        .info-panel {
+            grid-column: 1 / 3;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .payment-layout {
+            grid-template-columns: 1fr;
+        }
+        .payment-methods-section {
+            grid-column: auto;
+        }
+        .payment-middle-section {
+            grid-column: auto;
+        }
+        .info-panel {
+            grid-column: auto;
+        }
+        .hero-banner {
+            height: 250px;
+        }
+        .page-header h2 {
+            font-size: 1.4rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-page">
+    <div class="container">
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+            <img src="{% static 'bia.png' %}" alt="Banner xe buýt" class="hero-img">
+        </div>
+
+        <a href="{% url 'seat_selection' %}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+
+        <div class="page-header">
+            <h2 id="route-title">Đà Nẵng - Đà Lạt</h2>
+            <div class="route-date" id="route-date">Thứ 5, 20/11</div>
+        </div>
+
+        <!-- 3-column layout: payment methods | total+qr | customer info -->
+        <div class="payment-layout">
+            <!-- Left Column: Payment Methods -->
+            <div class="payment-methods-section">
+                <h3>Chọn phương thức thanh toán</h3>
+
+                <div class="payment-option">
+                    <input type="radio" id="payment-zalopay" name="payment-method" value="zalopay" checked>
+                    <label for="payment-zalopay">
+                        <img src="/static/zalo.png" alt="ZaloPay">
+                        <span>ZaloPay</span>
+                    </label>
+                </div>
+
+                <div class="payment-option">
+                    <input type="radio" id="payment-shopeepay" name="payment-method" value="shopeepay">
+                    <label for="payment-shopeepay">
+                        <img src="/static/shopeepay.png" alt="ShopeePay">
+                        <span>ShopeePay</span>
+                    </label>
+                </div>
+
+                <div class="payment-option">
+                    <input type="radio" id="payment-momo" name="payment-method" value="momo">
+                    <label for="payment-momo">
+                        <img src="/static/momo.png" alt="MoMo">
+                        <span>MoMo</span>
+                    </label>
+                </div>
+
+                <div class="payment-option">
+                    <input type="radio" id="payment-atm" name="payment-method" value="atm">
+                    <label for="payment-atm">
+                        <img src="/static/atmnoidia.png" alt="ATM">
+                        <span>Thẻ ATM nội địa</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Middle Column: Total Payment + QR Code -->
+            <div class="payment-middle-section">
+                <!-- Wrapped total and QR in single white background -->
+                <div class="qr-payment-wrapper">
+                    <div class="total-payment">
+                        <div class="total-payment-label">Tổng thanh toán</div>
+                        <div class="total-payment-amount" id="total-amount">495.000₫</div>
+                    </div>
+
+                    <div class="qr-code-section">
+                        <div class="qr-timer" id="qr-timer">Thời gian giữ chỗ còn lại <span id="timer-minutes">25</span> : <span id="timer-seconds">26</span></div>
+                        <div class="qr-code-box">
+                            <img id="qr-code-image" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PAYMENT_QR_CODE" alt="QR Code">
+                        </div>
+                        <div class="qr-instructions">
+                            <h4>Hướng dẫn thanh toán bằng mã QR</h4>
+                            <ol style="list-style: none">
+                                <li data-number="1">Mở ví điện tử từ hoặc ứng dụng ngân hàng trên điện thoại</li>
+                                <li data-number="2">Dùng biểu tượng <span style="background: #f0f0f0; padding: 2px 4px; border-radius: 3px;"><img src="/static/qr.png" alt="MoMo" style="width: 14px;"></span> để quét mã QR</li>
+                                <li data-number="3">Quét mã ở trang này và thanh toán</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Customer Information -->
+            <div class="info-panel">
+                <!-- Passenger Info -->
+                <div class="info-section">
+                    <h3>Thông tin hành khách</h3>
+                    <div class="info-item">
+                        <span class="label">Họ và tên</span>
+                        <span class="value" id="passenger-name">{{ user_fullname }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Số điện thoại</span>
+                        <span class="value phone-masked" id="passenger-phone">092xxxxx93</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Email</span>
+                        <span class="value email-masked" id="passenger-email">ma***n@gmail.com</span>
+                    </div>
+                </div>
+
+                <!-- Trip Info -->
+                <div class="info-section">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i> Thông tin lượt đi
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Tuyến xe</span>
+                        <span class="value" id="trip-route">Da Nang - Da Lat</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Thời gian xuất bến</span>
+                        <span class="value" id="trip-time">13:30 18/10/2025</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Số lượng ghế</span>
+                        <span class="value" id="seat-count">1 Ghế</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Số ghế</span>
+                        <span class="value" id="seat-numbers">B06</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Điểm lên</span>
+                        <span class="value" id="pickup-point">201 Tôn Đức Thắng</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Thời gian tới điểm lên</span>
+                        <span class="value" id="pickup-time">Trước 13:15</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Điểm trả khách</span>
+                        <span class="value" id="dropoff-point">DA LAT</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Tổng tiền lượt đi</span>
+                        <span class="value" id="trip-total">421.400₫</span>
+                    </div>
+                </div>
+
+                <!-- Price Details -->
+                <div class="info-section">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i> Chi tiết giá
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Giá vé lượt đi</span>
+                        <span class="value" id="ticket-price">495.000₫</span>
+                    </div>
+                    <!-- Fee now equals ticket price instead of 0 -->
+                    <div class="info-item">
+                        <span class="label">Phí thanh toán</span>
+                        <span class="value" id="payment-fee">495.000₫</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Tổng tiền</span>
+                        <span class="value" id="final-total">990.000₫</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let timerMinutes = 25;
+    let timerSeconds = 26;
+
+    // Load data from URL params
+    function loadPaymentData() {
+        const urlParams = new URLSearchParams(window.location.search);
+
+        // Route info
+        const from = decodeURIComponent(urlParams.get('from') || 'Đà Nẵng');
+        const to = decodeURIComponent(urlParams.get('to') || 'Đà Lạt');
+        const date = urlParams.get('date') || '20/11';
+        const time = urlParams.get('time') || '13:30';
+        const price = parseInt(urlParams.get('price') || '495000');
+        const seats = urlParams.get('seats') || 'B06';
+        const phone = urlParams.get('phone') || '0923237472';
+        const email = urlParams.get('gmail') || urlParams.get('email') || 'mailan@gmail.com';
+
+        // Parse date to get weekday
+        const [day, month] = date.split('/');
+        const dateObj = new Date(2025, parseInt(month) - 1, parseInt(day));
+        const weekday = dateObj.toLocaleDateString('vi-VN', { weekday: 'short' });
+
+        // Update route title
+        document.getElementById('route-title').textContent = from + ' - ' + to;
+        document.getElementById('route-date').textContent = weekday + ', ' + date;
+
+        // Update trip info
+        document.getElementById('trip-route').textContent = from + ' - ' + to;
+        document.getElementById('trip-time').textContent = time + ' ' + date + '/2025';
+
+        // Update seats
+        const seatArray = seats.split(',');
+        document.getElementById('seat-count').textContent = seatArray.length + ' Ghế';
+        document.getElementById('seat-numbers').textContent = seatArray.join(', ');
+
+        // Update passenger info
+        document.getElementById('passenger-name').textContent = fullname;
+        const maskedPhone = phone.substring(0, 3) + 'xxxxx' + phone.substring(phone.length - 2);
+        document.getElementById('passenger-phone').textContent = maskedPhone;
+        const emailParts = email.split('@');
+        const emailUser = emailParts[0];
+        const maskedEmail = emailUser.substring(0, 2) + '***' + (emailUser.length > 2 ? emailUser.substring(emailUser.length - 1) : '') + '@' + emailParts[1];
+        document.getElementById('passenger-email').textContent = maskedEmail;
+
+        // Update prices
+        const totalPrice = price * seatArray.length;
+        document.getElementById('total-amount').textContent = totalPrice.toLocaleString('vi-VN') + '₫';
+        document.getElementById('ticket-price').textContent = totalPrice.toLocaleString('vi-VN') + '₫';
+        document.getElementById('payment-fee').textContent = totalPrice.toLocaleString('vi-VN') + '₫';
+        const finalTotal = totalPrice;
+        document.getElementById('trip-total').textContent = totalPrice.toLocaleString('vi-VN') + '₫';
+        document.getElementById('final-total').textContent = finalTotal.toLocaleString('vi-VN') + '₫';
+
+        // Update pickup time (15 minutes before departure)
+        const [hours, minutes] = time.split(':');
+        let pickupHour = parseInt(hours);
+        let pickupMin = parseInt(minutes) - 15;
+        if (pickupMin < 0) {
+            pickupMin += 60;
+            pickupHour -= 1;
+        }
+        const pickupTimeStr = String(pickupHour).padStart(2, '0') + ':' + String(pickupMin).padStart(2, '0');
+        document.getElementById('pickup-time').textContent = 'Trước ' + pickupTimeStr + ' ' + date + '/2025';
+
+        // Update pickup and dropoff points
+        const pickup = decodeURIComponent(urlParams.get('pickup') || from);
+        const dropoff = decodeURIComponent(urlParams.get('dropoff') || to);
+        document.getElementById('pickup-point').textContent = pickup;
+        document.getElementById('dropoff-point').textContent = dropoff.toUpperCase();
+
+        // Generate QR code with payment data
+        const qrData = `PAYMENT:${from}-${to}:${date}:${time}:${seats}:${totalPrice}`;
+        document.getElementById('qr-code-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrData)}`;
+    }
+
+    // Timer countdown
+    function updateTimer() {
+        document.getElementById('timer-minutes').textContent = timerMinutes;
+        document.getElementById('timer-seconds').textContent = timerSeconds;
+
+        timerSeconds--;
+        if (timerSeconds < 0) {
+            timerSeconds = 59;
+            timerMinutes--;
+            if (timerMinutes < 0) {
+                timerMinutes = 0;
+                timerSeconds = 0;
+                alert('Hết thời gian giữ chỗ! Vui lòng đặt lại.');
+                window.location.href = '{% url "index" %}';
+            }
+        }
+    }
+
+    // Payment method change
+    document.querySelectorAll('input[name="payment-method"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Update QR code based on payment method
+            const method = this.value;
+            const urlParams = new URLSearchParams(window.location.search);
+            const qrData = `PAYMENT:${method}:${urlParams.get('seats')}:${urlParams.get('price')}`;
+            document.getElementById('qr-code-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrData)}`;
+        });
+    });
+    
+    // Initialize
+    loadPaymentData();
+    setInterval(updateTimer, 1000);
+    updateTimer();
+</script>
+{% endblock %}

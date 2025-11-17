@@ -1,0 +1,705 @@
+{% extends "ticket/base.html" %}
+
+{% block title %}Vé của tôi - BusTicket{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h2><i class="fas fa-ticket-alt"></i> Vé của tôi</h2>
+        <p>Quản lý và theo dõi các chuyến đi của bạn</p>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs ticket-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming"
+                    type="button" role="tab" aria-controls="upcoming" aria-selected="true">
+                <i class="fas fa-calendar-check"></i> Sắp đi
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed"
+                    type="button" role="tab" aria-controls="completed" aria-selected="false">
+                <i class="fas fa-check-circle"></i> Đã đi
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled"
+                    type="button" role="tab" aria-controls="cancelled" aria-selected="false">
+                <i class="fas fa-times-circle"></i> Đã hủy
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Upcoming Tickets Tab -->
+        <div class="tab-pane fade show active" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+            <div class="tickets-container">
+                <!-- Ticket Card 1 -->
+                <div class="ticket-card upcoming">
+                    <div class="ticket-header">
+                        <div class="ticket-code">
+                            <span class="code">VXE345678</span>
+                            <span class="status-badge upcoming-badge">Sắp khởi hành</span>
+                        </div>
+                        <div class="ticket-actions">
+                            <button class="btn-action" title="Xem mã QR">
+                                <i class="fas fa-qrcode"></i>
+                            </button>
+                            <button class="btn-action" title="Tải vé">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn-action" title="Hủy vé">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ticket-body">
+                        <div class="trip-info">
+                            <div class="route-info">
+                                <div class="route-item">
+                                    <span class="time">09:00</span>
+                                    <span class="location">Đà Nẵng</span>
+                                </div>
+                                <div class="route-arrow">
+                                    <i class="fas fa-arrow-right"></i>
+                                    <span class="duration">4h 30m</span>
+                                </div>
+                                <div class="route-item">
+                                    <span class="time">13:30</span>
+                                    <span class="location">Hội An</span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-details">
+                                <div class="detail-row">
+                                    <span class="label">Ngày khởi hành</span>
+                                    <span class="value">25/12/2025</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Hành khách</span>
+                                    <span class="value">Nguyễn Văn A</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Ghế số</span>
+                                    <span class="value seat-num">C08</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Giá vé</span>
+                                    <span class="value price">80.000đ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer">
+                        <button class="btn btn-show-qr" data-bs-toggle="modal" data-bs-target="#qrModal">
+                            <i class="fas fa-qrcode"></i> Hiển thị mã QR
+                        </button>
+                        <button class="btn btn-download-ticket">
+                            <i class="fas fa-download"></i> Tải vé điện tử
+                        </button>
+                        <button class="btn btn-cancel-ticket">
+                            <i class="fas fa-ban"></i> Hủy vé
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ticket Card 2 -->
+                <div class="ticket-card upcoming">
+                    <div class="ticket-header">
+                        <div class="ticket-code">
+                            <span class="code">VXE345679</span>
+                            <span class="status-badge upcoming-badge">Sắp khởi hành</span>
+                        </div>
+                        <div class="ticket-actions">
+                            <button class="btn-action" title="Xem mã QR">
+                                <i class="fas fa-qrcode"></i>
+                            </button>
+                            <button class="btn-action" title="Tải vé">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn-action" title="Hủy vé">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ticket-body">
+                        <div class="trip-info">
+                            <div class="route-info">
+                                <div class="route-item">
+                                    <span class="time">17:45</span>
+                                    <span class="location">Đà Nẵng</span>
+                                </div>
+                                <div class="route-arrow">
+                                    <i class="fas fa-arrow-right"></i>
+                                    <span class="duration">8h</span>
+                                </div>
+                                <div class="route-item">
+                                    <span class="time">01:45</span>
+                                    <span class="location">Đà Lạt</span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-details">
+                                <div class="detail-row">
+                                    <span class="label">Ngày khởi hành</span>
+                                    <span class="value">26/12/2025</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Hành khách</span>
+                                    <span class="value">Nguyễn Văn A, Trần Thị B</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Ghế số</span>
+                                    <span class="value seat-num">A1, B1</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Giá vé</span>
+                                    <span class="value price">990.000đ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer">
+                        <button class="btn btn-show-qr" data-bs-toggle="modal" data-bs-target="#qrModal">
+                            <i class="fas fa-qrcode"></i> Hiển thị mã QR
+                        </button>
+                        <button class="btn btn-download-ticket">
+                            <i class="fas fa-download"></i> Tải vé điện tử
+                        </button>
+                        <button class="btn btn-cancel-ticket">
+                            <i class="fas fa-ban"></i> Hủy vé
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Tickets Tab -->
+        <div class="tab-pane fade" id="completed" role="tabpanel" aria-labelledby="completed-tab">
+            <div class="tickets-container">
+                <div class="ticket-card completed">
+                    <div class="ticket-header">
+                        <div class="ticket-code">
+                            <span class="code">VXE345670</span>
+                            <span class="status-badge completed-badge">Đã hoàn thành</span>
+                        </div>
+                        <div class="ticket-actions">
+                            <button class="btn-action" title="Xem mã QR">
+                                <i class="fas fa-qrcode"></i>
+                            </button>
+                            <button class="btn-action" title="Tải vé">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ticket-body">
+                        <div class="trip-info">
+                            <div class="route-info">
+                                <div class="route-item">
+                                    <span class="time">09:00</span>
+                                    <span class="location">TP Hồ Chí Minh</span>
+                                </div>
+                                <div class="route-arrow">
+                                    <i class="fas fa-arrow-right"></i>
+                                    <span class="duration">4h</span>
+                                </div>
+                                <div class="route-item">
+                                    <span class="time">13:00</span>
+                                    <span class="location">Vũng Tàu</span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-details">
+                                <div class="detail-row">
+                                    <span class="label">Ngày khởi hành</span>
+                                    <span class="value">10/10/2025</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Hành khách</span>
+                                    <span class="value">Nguyễn Văn A</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Ghế số</span>
+                                    <span class="value seat-num">D05</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Giá vé</span>
+                                    <span class="value price">150.000đ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer">
+                        <button class="btn btn-show-qr" data-bs-toggle="modal" data-bs-target="#qrModal">
+                            <i class="fas fa-qrcode"></i> Hiển thị mã QR
+                        </button>
+                        <button class="btn btn-download-ticket">
+                            <i class="fas fa-download"></i> Tải vé điện tử
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled Tickets Tab -->
+        <div class="tab-pane fade" id="cancelled" role="tabpanel" aria-labelledby="cancelled-tab">
+            <div class="tickets-container">
+                <div class="ticket-card cancelled">
+                    <div class="ticket-header">
+                        <div class="ticket-code">
+                            <span class="code">VXE345671</span>
+                            <span class="status-badge cancelled-badge">Đã hủy</span>
+                        </div>
+                        <div class="ticket-actions">
+                            <button class="btn-action" title="Xem chi tiết">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ticket-body">
+                        <div class="trip-info">
+                            <div class="route-info">
+                                <div class="route-item">
+                                    <span class="time">14:30</span>
+                                    <span class="location">Đà Nẵng</span>
+                                </div>
+                                <div class="route-arrow">
+                                    <i class="fas fa-arrow-right"></i>
+                                    <span class="duration">6h</span>
+                                </div>
+                                <div class="route-item">
+                                    <span class="time">20:30</span>
+                                    <span class="location">Nha Trang</span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-details">
+                                <div class="detail-row">
+                                    <span class="label">Ngày khởi hành (dự định)</span>
+                                    <span class="value">15/11/2025</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Hành khách</span>
+                                    <span class="value">Nguyễn Văn A</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Ghế số</span>
+                                    <span class="value seat-num">B10</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Giá gốc / Hoàn lại</span>
+                                    <span class="value">300.000đ / 240.000đ</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">Lý do hủy</span>
+                                    <span class="value">Được yêu cầu hủy (Hoàn 80%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer">
+                        <p class="cancellation-note">
+                            <i class="fas fa-info-circle"></i> Vé đã hủy vào 12/11/2025 lúc 15:30.
+                            Số tiền hoàn lại 240.000đ sẽ được chuyển trong 3-5 ngày làm việc.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal fade" id="qrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Mã QR Vé</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=VXE345678-Ha%20Van"
+                     alt="QR Code" class="qr-code-large">
+                <p class="mt-3"><strong>VXE345678 - Hải Văn</strong></p>
+                <p class="text-muted">Xuất hiện tại nhà ga hoặc cho tài xế khi lên xe</p>
+                <button class="btn btn-primary mt-3" onclick="alert('Tải QR code...')">
+                    <i class="fas fa-download"></i> Tải QR code
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .page-header h2 {
+        margin: 0;
+        color: #1e3a5f;
+        font-size: 2rem;
+    }
+
+    .page-header p {
+        margin: 0.5rem 0 0 0;
+        color: #666;
+    }
+
+    /* Tabs */
+    .ticket-tabs {
+        background: white;
+        border-bottom: 2px solid #e0e0e0;
+        margin-bottom: 2rem;
+        border-radius: 8px 8px 0 0;
+        padding: 0 1rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .ticket-tabs .nav-link {
+        color: #666;
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+
+    .ticket-tabs .nav-link:hover {
+        color: #2c5aa0;
+    }
+
+    .ticket-tabs .nav-link.active {
+        color: #2c5aa0;
+        border-bottom-color: #2c5aa0;
+        background-color: transparent;
+    }
+
+    .ticket-tabs i {
+        margin-right: 0.5rem;
+    }
+
+    /* Tickets Container */
+    .tickets-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    /* Ticket Card */
+    .ticket-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        border-left: 5px solid #2c5aa0;
+        transition: all 0.3s;
+    }
+
+    .ticket-card:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .ticket-card.completed {
+        border-left-color: #28a745;
+    }
+
+    .ticket-card.cancelled {
+        border-left-color: #dc3545;
+        opacity: 0.85;
+    }
+
+    .ticket-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        background-color: #f9f9f9;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .ticket-code {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .ticket-code .code {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e3a5f;
+    }
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .upcoming-badge {
+        background-color: #cfe2ff;
+        color: #084298;
+    }
+
+    .completed-badge {
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .cancelled-badge {
+        background-color: #f8d7da;
+        color: #842029;
+    }
+
+    .ticket-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        border: 1px solid #d0d0d0;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2c5aa0;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+    }
+
+    .btn-action:hover {
+        background-color: #2c5aa0;
+        color: white;
+        border-color: #2c5aa0;
+    }
+
+    .ticket-body {
+        padding: 1.5rem;
+    }
+
+    .trip-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .route-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .route-item {
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .route-item .time {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1e3a5f;
+    }
+
+    .route-item .location {
+        font-size: 0.9rem;
+        color: #666;
+        margin-top: 0.25rem;
+    }
+
+    .route-arrow {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        color: #2c5aa0;
+    }
+
+    .duration {
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .ticket-details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-row .label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .detail-row .value {
+        color: #1e3a5f;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .detail-row .value.seat-num {
+        background-color: #f0f5ff;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+    }
+
+    .detail-row .value.price {
+        color: #ff6b35;
+        font-weight: 700;
+    }
+
+    .ticket-footer {
+        display: flex;
+        gap: 0.75rem;
+        padding: 1.5rem;
+        background-color: #f9f9f9;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 0.75rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+    .btn-show-qr {
+        background-color: #2c5aa0;
+        color: white;
+    }
+
+    .btn-show-qr:hover {
+        background-color: #1e3a5f;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-download-ticket {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .btn-download-ticket:hover {
+        background-color: #218838;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-cancel-ticket {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .btn-cancel-ticket:hover {
+        background-color: #c82333;
+        color: white;
+        text-decoration: none;
+    }
+
+    .cancellation-note {
+        margin: 0;
+        padding: 1rem;
+        background-color: #fff3cd;
+        border-radius: 6px;
+        color: #856404;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .cancellation-note i {
+        margin-top: 2px;
+    }
+
+    .qr-code-large {
+        max-width: 300px;
+        border: 3px solid #2c5aa0;
+        border-radius: 8px;
+        padding: 1rem;
+        background: white;
+    }
+
+    @media (max-width: 768px) {
+        .trip-info {
+            grid-template-columns: 1fr;
+        }
+
+        .ticket-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .ticket-actions {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .ticket-footer {
+            flex-direction: column;
+        }
+
+        .ticket-tabs {
+            padding: 0;
+        }
+
+        .ticket-tabs .nav-link {
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<script>
+    // Handle button actions
+    document.querySelectorAll('.btn-cancel-ticket').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (confirm('Bạn chắc chắn muốn hủy vé này? Vui lòng kiểm tra chính sách hủy vé.')) {
+                alert('Vé đã được hủy. Bạn sẽ nhận được hoàn tiền trong 3-5 ngày làm việc.');
+            }
+        });
+    });
+
+    document.querySelectorAll('.btn-download-ticket').forEach(btn => {
+        btn.addEventListener('click', function() {
+            alert('Tải vé điện tử (PDF) đang được xử lý...');
+        });
+    });
+</script>
+{% endblock %}
